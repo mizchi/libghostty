@@ -1,0 +1,78 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "mizchi/libghostty"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn backend() -> String
+
+pub fn build_info() -> BuildInfo?
+
+pub fn configure(RuntimeConfig) -> Unit
+
+pub fn last_error() -> String
+
+pub async fn load() -> Bool
+
+pub fn loaded() -> Bool
+
+// Errors
+
+// Types and methods
+type BackendTerminal
+
+pub(all) struct BuildInfo {
+  simd : Bool
+  kitty_graphics : Bool
+  tmux_control_mode : Bool
+  version : String
+} derive(Eq, @debug.Debug)
+
+pub(all) enum Format {
+  Plain
+  Vt
+  Html
+} derive(Eq, @debug.Debug)
+
+pub(all) struct FormatOptions {
+  format : Format
+  trim : Bool
+  unwrap : Bool
+} derive(Eq, @debug.Debug)
+pub fn FormatOptions::default() -> Self
+
+pub(all) struct RuntimeConfig {
+  native_library_path : String?
+  wasm_module_path : String?
+} derive(Eq, @debug.Debug)
+pub fn RuntimeConfig::default() -> Self
+
+pub struct Terminal {
+  backend : BackendTerminal
+}
+pub fn Terminal::close(Self) -> Unit
+pub fn Terminal::cols(Self) -> Int
+pub fn Terminal::format(Self, options? : FormatOptions) -> String
+pub fn Terminal::format_plain(Self, trim? : Bool, unwrap? : Bool) -> String
+pub fn Terminal::new(options? : TerminalOptions) -> Self?
+pub fn Terminal::pwd(Self) -> String?
+pub fn Terminal::reset(Self) -> Unit
+pub fn Terminal::resize(Self, Int, Int, cell_width_px? : Int, cell_height_px? : Int) -> Bool
+pub fn Terminal::rows(Self) -> Int
+pub fn Terminal::title(Self) -> String?
+pub fn Terminal::write(Self, String) -> Unit
+pub fn Terminal::write_bytes(Self, Bytes) -> Unit
+
+pub(all) struct TerminalOptions {
+  cols : Int
+  rows : Int
+  max_scrollback : Int
+} derive(Eq, @debug.Debug)
+pub fn TerminalOptions::default() -> Self
+
+// Type aliases
+
+// Traits
+

@@ -1,0 +1,21 @@
+import {
+  "moonbitlang/async",
+  "moonbitlang/core/ref" @ref,
+  "moonbitlang/x/encoding",
+  "moonbitlang/async/js_async" @js_async,
+}
+
+supported_targets = "all"
+
+options(
+  "native-stub": [ "stub.c" ],
+  targets: {
+    "backend_js.mbt": [ "js" ],
+    "backend_native.mbt": [ "native" ],
+    "backend_wasm.mbt": [ "wasm", "wasm-gc" ],
+    "helpers_native.mbt": [ "native" ],
+    "js_integration_test.mbt": [ "js" ],
+    "native_integration_test.mbt": [ "native" ],
+    "wasm_bridge.mbt": [ "wasm", "wasm-gc" ],
+  },
+)
