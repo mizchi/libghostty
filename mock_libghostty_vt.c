@@ -170,17 +170,30 @@ static void parse_vt(struct MockTerminal *terminal, const uint8_t *data, size_t 
   }
 }
 
-static uint8_t *copy_alloc(const char *src, size_t *out_len) {
+static uint8_t *format_plain_alloc(const char *src, bool trim, size_t *out_len) {
   size_t len = strlen(src);
   uint8_t *buffer = (uint8_t *)malloc(len == 0 ? 1 : len);
   if (buffer == NULL) {
     *out_len = 0;
     return NULL;
   }
-  if (len > 0) {
-    memcpy(buffer, src, len);
+  size_t out = 0;
+  for (size_t i = 0; i < len; i++) {
+    if (src[i] == '\r') {
+      if (i + 1 < len && src[i + 1] == '\n') {
+        i += 1;
+      }
+      buffer[out++] = '\n';
+      continue;
+    }
+    buffer[out++] = (uint8_t)src[i];
   }
-  *out_len = len;
+  if (trim) {
+    while (out > 0 && buffer[out - 1] == '\n') {
+      out -= 1;
+    }
+  }
+  *out_len = out;
   return buffer;
 }
 
@@ -300,23 +313,31 @@ GhosttyResult ghostty_formatter_format_alloc(
     return GHOSTTY_INVALID_VALUE;
   }
   const char *plain = formatter->terminal->buffer == NULL ? "" : formatter->terminal->buffer;
+  size_t plain_len = 0;
+  uint8_t *plain_buffer = format_plain_alloc(plain, formatter->options.trim, &plain_len);
+  if (plain_buffer == NULL && plain_len == 0) {
+    return GHOSTTY_OUT_OF_MEMORY;
+  }
   if (formatter->options.emit == GHOSTTY_FORMATTER_FORMAT_HTML) {
     const char *prefix = "<pre>";
     const char *suffix = "</pre>";
-    size_t total = strlen(prefix) + strlen(plain) + strlen(suffix);
+    size_t total = strlen(prefix) + plain_len + strlen(suffix);
     uint8_t *buffer = (uint8_t *)malloc(total == 0 ? 1 : total);
     if (buffer == NULL) {
+      free(plain_buffer);
       return GHOSTTY_OUT_OF_MEMORY;
     }
     memcpy(buffer, prefix, strlen(prefix));
-    memcpy(buffer + strlen(prefix), plain, strlen(plain));
-    memcpy(buffer + strlen(prefix) + strlen(plain), suffix, strlen(suffix));
+    memcpy(buffer + strlen(prefix), plain_buffer, plain_len);
+    memcpy(buffer + strlen(prefix) + plain_len, suffix, strlen(suffix));
     *out_ptr = buffer;
     *out_len = total;
+    free(plain_buffer);
     return GHOSTTY_SUCCESS;
   }
-  *out_ptr = copy_alloc(plain, out_len);
-  return *out_ptr == NULL && *out_len == 0 ? GHOSTTY_OUT_OF_MEMORY : GHOSTTY_SUCCESS;
+  *out_ptr = plain_buffer;
+  *out_len = plain_len;
+  return GHOSTTY_SUCCESS;
 }
 
 void ghostty_formatter_free(GhosttyFormatter formatter) {

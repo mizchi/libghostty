@@ -97,12 +97,16 @@ extern "js" fn js_backend_load_ffi(
   #|           return view.getUint8(offset);
   #|         case "u16":
   #|           return view.getUint16(offset, true);
+  #|         case "i32":
+  #|           return view.getInt32(offset, true);
   #|         case "u32":
   #|         case "enum":
   #|           return view.getUint32(offset, true);
   #|         case "u64":
   #|         case "usize":
   #|         case "ptr":
+  #|         case "pointer":
+  #|         case "opaque":
   #|           return size === 8
   #|             ? Number(view.getBigUint64(offset, true))
   #|             : view.getUint32(offset, true);
@@ -119,6 +123,9 @@ extern "js" fn js_backend_load_ffi(
   #|         case "u16":
   #|           view.setUint16(offset, value, true);
   #|           return;
+  #|         case "i32":
+  #|           view.setInt32(offset, value, true);
+  #|           return;
   #|         case "u32":
   #|         case "enum":
   #|           view.setUint32(offset, value >>> 0, true);
@@ -126,6 +133,8 @@ extern "js" fn js_backend_load_ffi(
   #|         case "u64":
   #|         case "usize":
   #|         case "ptr":
+  #|         case "pointer":
+  #|         case "opaque":
   #|           if (size === 8) {
   #|             view.setBigUint64(offset, BigInt(value), true);
   #|           } else {
@@ -362,12 +371,19 @@ extern "js" fn js_backend_new_ffi(
   cols : Int,
   rows : Int,
   max_scrollback : Int,
-) -> BackendTerminal? =
+) -> BackendTerminal =
   #| (cols, rows, maxScrollback) => {
   #|   const runtime = globalThis.__mbt_ghostty_runtime;
   #|   if (!runtime) return null;
   #|   return runtime.createTerminal(cols, rows, maxScrollback);
   #| }
+
+///|
+#borrow(terminal)
+extern "js" fn js_backend_terminal_is_null_ffi(
+  terminal : BackendTerminal,
+) -> Bool =
+  #| (terminal) => terminal == null
 
 ///|
 #borrow(terminal)
@@ -493,7 +509,16 @@ fn backend_terminal_new(options : TerminalOptions) -> BackendTerminal? {
   if !backend_loaded() {
     return None
   }
-  js_backend_new_ffi(options.cols, options.rows, options.max_scrollback)
+  let terminal = js_backend_new_ffi(
+    options.cols,
+    options.rows,
+    options.max_scrollback,
+  )
+  if js_backend_terminal_is_null_ffi(terminal) {
+    None
+  } else {
+    Some(terminal)
+  }
 }
 
 ///|

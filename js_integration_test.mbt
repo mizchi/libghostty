@@ -2,7 +2,7 @@
 fn js_test_config() -> RuntimeConfig {
   {
     native_library_path: Some("./vendor/libghostty-vt.dylib"),
-    wasm_module_path: Some("./vendor/ghostty-vt.wasm"),
+    wasm_module_path: Some("./.runtime/ghostty-vt.wasm"),
   }
 }
 
@@ -11,15 +11,17 @@ async test "js: load libghostty.wasm and keep the same terminal API" {
   configure(js_test_config())
   assert_true(load())
   let terminal = Terminal::new(options=TerminalOptions::{
-    cols: 16,
-    rows: 4,
+    cols: 20,
+    rows: 6,
     max_scrollback: 0,
   }).unwrap()
-  terminal.write("ABC\r\nDEF\r\n")
-  assert_eq(terminal.cols(), 16)
-  assert_eq(terminal.rows(), 4)
+  terminal.write("Hello, World!\r\n")
+  terminal.write("\u001b[1;32mGreen Text\u001b[0m\r\n")
+  terminal.write("\u001b]0;sample-title\u0007")
+  assert_eq(terminal.cols(), 20)
+  assert_eq(terminal.rows(), 6)
+  assert_eq(terminal.title(), Some("sample-title"))
   let rendered = terminal.format_plain()
-  assert_true(rendered.contains("ABC"))
-  assert_true(rendered.contains("DEF"))
+  assert_eq(rendered, "Hello, World!\nGreen Text")
   terminal.close()
 }

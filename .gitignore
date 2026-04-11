@@ -1,3 +1,5 @@
 _build/
 .mooncakes/
+.runtime/
 .DS_Store
+tools/mock_ghostty_vt_wasm/target/

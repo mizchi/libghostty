@@ -2,7 +2,7 @@
 fn native_test_config() -> RuntimeConfig {
   {
     native_library_path: Some("./vendor/libghostty-vt.dylib"),
-    wasm_module_path: Some("./vendor/ghostty-vt.wasm"),
+    wasm_module_path: Some("./.runtime/ghostty-vt.wasm"),
   }
 }
 
@@ -20,9 +20,8 @@ async test "native: load and format plain text through the shared API" {
   terminal.write("\u001b]0;sample-title\u0007")
   assert_eq(terminal.cols(), 20)
   assert_eq(terminal.rows(), 6)
-  inspect(terminal.title().unwrap_or(""), content="sample-title")
+  assert_eq(terminal.title(), Some("sample-title"))
   let rendered = terminal.format_plain()
-  assert_true(rendered.contains("Hello, World!"))
-  assert_true(rendered.contains("Green Text"))
+  assert_eq(rendered, "Hello, World!\nGreen Text")
   terminal.close()
 }

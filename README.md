@@ -56,6 +56,31 @@ Resolution order:
 4. `globalThis.LIBGHOSTTY_WASM_URL`
 5. `./vendor/ghostty-vt.wasm`
 
+For this repository, the recommended local path is:
+
+- `./.runtime/ghostty-vt.wasm`
+
+You can prepare it with:
+
+```bash
+bash scripts/fetch_ghostty_vt_wasm.sh
+```
+
+Behavior:
+
+1. If `../restty/reference/ghostty` exists and `apple/container` is available,
+   the script builds upstream `ghostty-vt.wasm` inside a Linux container with
+   Zig `0.15.2` and writes the result to `.runtime/ghostty-vt.wasm`.
+2. If `LIBGHOSTTY_VT_WASM_SRC` is set, that path is copied into `.runtime/`.
+3. If a host-built `../restty/reference/ghostty/zig-out/bin/ghostty-vt.wasm`
+   exists, it is copied into `.runtime/`.
+4. Otherwise, a mock-compatible fallback wasm is built from
+   `tools/mock_ghostty_vt_wasm/` and copied into `.runtime/`.
+
+The fallback wasm is intentionally aligned with the checked-in native mock
+library so that native/js parity can still be tested when upstream Ghostty
+cannot be built locally.
+
 ## WASM backend
 
 `wasm` and `wasm-gc` use the same MoonBit API, but they cannot embed
@@ -123,4 +148,10 @@ moon test --target native
 moon check --target js
 moon check --target wasm
 moon check --target wasm-gc
+```
+
+To verify native/js parity with the same scenario:
+
+```bash
+bash scripts/check_native_js_parity.sh
 ```
