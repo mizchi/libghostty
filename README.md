@@ -155,3 +155,13 @@ To verify native/js parity with the same scenario:
 ```bash
 bash scripts/check_native_js_parity.sh
 ```
+
+To verify `wasm` / `wasm-gc` parity with the same scenario:
+
+```bash
+bash scripts/check_wasm_parity.sh
+```
+
+This uses a Node-based host adapter in `scripts/ghostty_runtime_adapter.mjs`
+to provide the `ghostty_bridge` and `ghostty_host` imports expected by the
+MoonBit `wasm` targets.

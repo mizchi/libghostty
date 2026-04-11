@@ -17,5 +17,6 @@ options(
     "js_integration_test.mbt": [ "js" ],
     "native_integration_test.mbt": [ "native" ],
     "wasm_bridge.mbt": [ "wasm", "wasm-gc" ],
+    "wasm_integration_wbtest.mbt": [ "wasm", "wasm-gc" ],
   },
 )
