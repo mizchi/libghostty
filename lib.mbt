@@ -30,7 +30,7 @@ pub fn build_info() -> BuildInfo? {
 
 ///|
 pub fn Terminal::new(
-  options? : TerminalOptions = TerminalOptions::default(),
+  options~ : TerminalOptions = TerminalOptions::default(),
 ) -> Terminal? {
   match backend_terminal_new(options) {
     Some(backend) => Some({ backend, })
@@ -61,10 +61,10 @@ pub fn Terminal::reset(self : Terminal) -> Unit {
 ///|
 pub fn Terminal::resize(
   self : Terminal,
-  cols : Int,
-  rows : Int,
-  cell_width_px? : Int = 0,
-  cell_height_px? : Int = 0,
+  cols : Int32,
+  rows : Int32,
+  cell_width_px~ : Int32 = 0,
+  cell_height_px~ : Int32 = 0,
 ) -> Bool {
   backend_terminal_resize(
     self.backend,
@@ -76,12 +76,12 @@ pub fn Terminal::resize(
 }
 
 ///|
-pub fn Terminal::cols(self : Terminal) -> Int {
+pub fn Terminal::cols(self : Terminal) -> Int32 {
   backend_terminal_cols(self.backend)
 }
 
 ///|
-pub fn Terminal::rows(self : Terminal) -> Int {
+pub fn Terminal::rows(self : Terminal) -> Int32 {
   backend_terminal_rows(self.backend)
 }
 
@@ -98,7 +98,7 @@ pub fn Terminal::pwd(self : Terminal) -> String? {
 ///|
 pub fn Terminal::format(
   self : Terminal,
-  options? : FormatOptions = FormatOptions::default(),
+  options~ : FormatOptions = FormatOptions::default(),
 ) -> String {
   backend_terminal_format(self.backend, options)
 }
@@ -106,8 +106,8 @@ pub fn Terminal::format(
 ///|
 pub fn Terminal::format_plain(
   self : Terminal,
-  trim? : Bool = true,
-  unwrap? : Bool = false,
+  trim~ : Bool = true,
+  unwrap~ : Bool = false,
 ) -> String {
-  self.format(options={ format: Plain, trim, unwrap })
+  self.format(options={ format: Plain, trim, unwrap, })
 }

@@ -25,10 +25,11 @@ function parseMoonTestResultRows(output) {
     const match = pattern.exec(output);
     if (!match) break;
     const payload = parseJson(match[1].trim());
+    const filename = payload?.file ?? payload?.filename;
     if (
       !payload ||
-      typeof payload.filename !== "string" ||
-      typeof payload.test_name !== "string" ||
+      payload.type === "start" ||
+      typeof filename !== "string" ||
       typeof payload.message !== "string"
     ) {
       continue;
@@ -41,9 +42,9 @@ function parseMoonTestResultRows(output) {
       : Number.NaN;
     if (!Number.isFinite(index)) continue;
     rows.push({
-      filename: payload.filename,
+      filename,
       index,
-      testName: payload.test_name,
+      testName: payload.test_name ?? "",
       message: payload.message,
     });
   }
@@ -74,7 +75,7 @@ function flattenCompatTests(rawInfo) {
   return out;
 }
 
-function buildWasmImports(chars, importDefs, harness) {
+function buildWasmImports(chars, importDefs, harness, getMemory) {
   const modules = {
     ghostty_bridge: harness.ghostty_bridge,
     ghostty_host: harness.ghostty_host,
@@ -89,6 +90,24 @@ function buildWasmImports(chars, importDefs, harness) {
 
   for (const importDef of importDefs) {
     const { module, name, kind } = importDef;
+    if (kind === "function" && module === "wasi_snapshot_preview1" && name === "fd_write") {
+      ensureModule(module).fd_write = (fd, iovecs, count, written) => {
+        if (fd !== 1 && fd !== 2) return 8;
+        const buffer = getMemory().buffer;
+        const bytes = new Uint8Array(buffer);
+        const view = new DataView(buffer);
+        let total = 0;
+        for (let i = 0; i < count; i++) {
+          const address = view.getUint32(iovecs + i * 8, true);
+          const length = view.getUint32(iovecs + i * 8 + 4, true);
+          for (const byte of bytes.subarray(address, address + length)) chars.push(byte);
+          total += length;
+        }
+        view.setUint32(written, total, true);
+        return 0;
+      };
+      continue;
+    }
     if (kind === "function" && module === "spectest" && name === "print_char") {
       ensureModule("spectest").print_char = (c) => {
         chars.push(c & 0xff);
@@ -131,8 +150,10 @@ async function runGeneratedWasm(wasmPath, tests, harness) {
   try {
     const wasmBytes = new Uint8Array(await fs.readFile(wasmPath));
     const module = await WebAssembly.compile(wasmBytes);
-    const imports = buildWasmImports(chars, WebAssembly.Module.imports(module), harness);
+    let memory;
+    const imports = buildWasmImports(chars, WebAssembly.Module.imports(module), harness, () => memory);
     const { exports } = await WebAssembly.instantiate(module, imports);
+    memory = exports.memory;
     const start = exports._start;
     if (typeof start === "function") {
       start();
@@ -149,11 +170,11 @@ async function runGeneratedWasm(wasmPath, tests, harness) {
       finish();
     }
     return {
-      output: String.fromCharCode(...chars),
+      output: new TextDecoder().decode(Uint8Array.from(chars)),
     };
   } catch (error) {
     return {
-      output: String.fromCharCode(...chars),
+      output: new TextDecoder().decode(Uint8Array.from(chars)),
       runtimeError: error instanceof Error ? error.stack || error.message : String(error),
     };
   }

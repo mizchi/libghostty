@@ -34,7 +34,7 @@ fn string_to_extern(value : String) -> GhosttyExternString {
 fn begin_read_string(value : GhosttyExternString) -> GhosttyStringReadHandle = "ghostty_bridge" "begin_read_string"
 
 ///|
-fn string_read_char(handle : GhosttyStringReadHandle) -> Int = "ghostty_bridge" "string_read_char"
+fn string_read_char(handle : GhosttyStringReadHandle) -> Int32 = "ghostty_bridge" "string_read_char"
 
 ///|
 fn finish_read_string(handle : GhosttyStringReadHandle) -> Unit = "ghostty_bridge" "finish_read_string"
@@ -48,7 +48,7 @@ fn string_from_extern(value : GhosttyExternString) -> String {
     if ch == -1 {
       break
     } else {
-      builder.write_char(Int::unsafe_to_char(ch))
+      builder.write_char(Int32::unsafe_to_char(ch))
     }
   }
   finish_read_string(handle)
@@ -69,7 +69,7 @@ fn begin_create_byte_array() -> GhosttyByteArrayCreateHandle = "ghostty_bridge" 
 ///|
 fn byte_array_append_byte(
   handle : GhosttyByteArrayCreateHandle,
-  ch : Int,
+  ch : Int32,
 ) -> Unit = "ghostty_bridge" "byte_array_append_byte"
 
 ///|

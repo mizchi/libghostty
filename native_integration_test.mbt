@@ -1,7 +1,11 @@
 ///|
 fn native_test_config() -> RuntimeConfig {
   {
-    native_library_path: Some("./vendor/libghostty-vt.dylib"),
+    native_library_path: Some(
+      @env.get_env_var("LIBGHOSTTY_VT_TEST_LIBRARY").unwrap_or(
+        "./vendor/libghostty-vt.dylib",
+      ),
+    ),
     wasm_module_path: Some("./.runtime/ghostty-vt.wasm"),
   }
 }

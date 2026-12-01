@@ -368,9 +368,9 @@ extern "js" fn js_backend_last_error_ffi() -> String =
 
 ///|
 extern "js" fn js_backend_new_ffi(
-  cols : Int,
-  rows : Int,
-  max_scrollback : Int,
+  cols : Int32,
+  rows : Int32,
+  max_scrollback : Int32,
 ) -> BackendTerminal =
   #| (cols, rows, maxScrollback) => {
   #|   const runtime = globalThis.__mbt_ghostty_runtime;
@@ -407,10 +407,10 @@ extern "js" fn js_backend_reset_ffi(terminal : BackendTerminal) -> Unit =
 #borrow(terminal)
 extern "js" fn js_backend_resize_ffi(
   terminal : BackendTerminal,
-  cols : Int,
-  rows : Int,
-  cell_width_px : Int,
-  cell_height_px : Int,
+  cols : Int32,
+  rows : Int32,
+  cell_width_px : Int32,
+  cell_height_px : Int32,
 ) -> Bool =
   #| (terminal, cols, rows, cellWidthPx, cellHeightPx) =>
   #|   terminal.runtime.resizeTerminal(
@@ -423,12 +423,12 @@ extern "js" fn js_backend_resize_ffi(
 
 ///|
 #borrow(terminal)
-extern "js" fn js_backend_cols_ffi(terminal : BackendTerminal) -> Int =
+extern "js" fn js_backend_cols_ffi(terminal : BackendTerminal) -> Int32 =
   #| (terminal) => terminal.runtime.terminalCols(terminal)
 
 ///|
 #borrow(terminal)
-extern "js" fn js_backend_rows_ffi(terminal : BackendTerminal) -> Int =
+extern "js" fn js_backend_rows_ffi(terminal : BackendTerminal) -> Int32 =
   #| (terminal) => terminal.runtime.terminalRows(terminal)
 
 ///|
@@ -445,7 +445,7 @@ extern "js" fn js_backend_pwd_ffi(terminal : BackendTerminal) -> String =
 #borrow(terminal)
 extern "js" fn js_backend_format_ffi(
   terminal : BackendTerminal,
-  format : Int,
+  format : Int32,
   trim : Bool,
   unwrap : Bool,
 ) -> String =
@@ -453,14 +453,14 @@ extern "js" fn js_backend_format_ffi(
   #|   terminal.runtime.formatTerminal(terminal, format, trim, unwrap)
 
 ///|
-extern "js" fn js_backend_build_info_bool_ffi(field : Int) -> Bool =
+extern "js" fn js_backend_build_info_bool_ffi(field : Int32) -> Bool =
   #| (field) => {
   #|   const runtime = globalThis.__mbt_ghostty_runtime;
   #|   return runtime ? runtime.buildInfoBool(field) : false;
   #| }
 
 ///|
-extern "js" fn js_backend_build_info_string_ffi(field : Int) -> String =
+extern "js" fn js_backend_build_info_string_ffi(field : Int32) -> String =
   #| (field) => {
   #|   const runtime = globalThis.__mbt_ghostty_runtime;
   #|   return runtime ? runtime.buildInfoString(field) : "";
@@ -539,21 +539,21 @@ fn backend_terminal_reset(backend : BackendTerminal) -> Unit {
 ///|
 fn backend_terminal_resize(
   backend : BackendTerminal,
-  cols : Int,
-  rows : Int,
-  cell_width_px : Int,
-  cell_height_px : Int,
+  cols : Int32,
+  rows : Int32,
+  cell_width_px : Int32,
+  cell_height_px : Int32,
 ) -> Bool {
   js_backend_resize_ffi(backend, cols, rows, cell_width_px, cell_height_px)
 }
 
 ///|
-fn backend_terminal_cols(backend : BackendTerminal) -> Int {
+fn backend_terminal_cols(backend : BackendTerminal) -> Int32 {
   js_backend_cols_ffi(backend)
 }
 
 ///|
-fn backend_terminal_rows(backend : BackendTerminal) -> Int {
+fn backend_terminal_rows(backend : BackendTerminal) -> Int32 {
   js_backend_rows_ffi(backend)
 }
 

@@ -13,9 +13,9 @@ fn ghostty_host_last_error_ffi() -> GhosttyExternString = "ghostty_host" "last_e
 
 ///|
 fn ghostty_host_terminal_new_ffi(
-  cols : Int,
-  rows : Int,
-  max_scrollback : Int,
+  cols : Int32,
+  rows : Int32,
+  max_scrollback : Int32,
 ) -> BackendTerminal = "ghostty_host" "terminal_new"
 
 ///|
@@ -36,17 +36,17 @@ fn ghostty_host_terminal_reset_ffi(terminal : BackendTerminal) -> Unit = "ghostt
 ///|
 fn ghostty_host_terminal_resize_ffi(
   terminal : BackendTerminal,
-  cols : Int,
-  rows : Int,
-  cell_width_px : Int,
-  cell_height_px : Int,
+  cols : Int32,
+  rows : Int32,
+  cell_width_px : Int32,
+  cell_height_px : Int32,
 ) -> Bool = "ghostty_host" "terminal_resize"
 
 ///|
-fn ghostty_host_terminal_cols_ffi(terminal : BackendTerminal) -> Int = "ghostty_host" "terminal_cols"
+fn ghostty_host_terminal_cols_ffi(terminal : BackendTerminal) -> Int32 = "ghostty_host" "terminal_cols"
 
 ///|
-fn ghostty_host_terminal_rows_ffi(terminal : BackendTerminal) -> Int = "ghostty_host" "terminal_rows"
+fn ghostty_host_terminal_rows_ffi(terminal : BackendTerminal) -> Int32 = "ghostty_host" "terminal_rows"
 
 ///|
 fn ghostty_host_terminal_title_ffi(
@@ -61,16 +61,16 @@ fn ghostty_host_terminal_pwd_ffi(
 ///|
 fn ghostty_host_terminal_format_ffi(
   terminal : BackendTerminal,
-  format : Int,
+  format : Int32,
   trim : Bool,
   unwrap : Bool,
 ) -> GhosttyExternString = "ghostty_host" "terminal_format"
 
 ///|
-fn ghostty_host_build_info_bool_ffi(field : Int) -> Bool = "ghostty_host" "build_info_bool"
+fn ghostty_host_build_info_bool_ffi(field : Int32) -> Bool = "ghostty_host" "build_info_bool"
 
 ///|
-fn ghostty_host_build_info_string_ffi(field : Int) -> GhosttyExternString = "ghostty_host" "build_info_string"
+fn ghostty_host_build_info_string_ffi(field : Int32) -> GhosttyExternString = "ghostty_host" "build_info_string"
 
 ///|
 async fn backend_load(config : RuntimeConfig) -> Bool {
@@ -144,10 +144,10 @@ fn backend_terminal_reset(backend : BackendTerminal) -> Unit {
 ///|
 fn backend_terminal_resize(
   backend : BackendTerminal,
-  cols : Int,
-  rows : Int,
-  cell_width_px : Int,
-  cell_height_px : Int,
+  cols : Int32,
+  rows : Int32,
+  cell_width_px : Int32,
+  cell_height_px : Int32,
 ) -> Bool {
   ghostty_host_terminal_resize_ffi(
     backend, cols, rows, cell_width_px, cell_height_px,
@@ -155,12 +155,12 @@ fn backend_terminal_resize(
 }
 
 ///|
-fn backend_terminal_cols(backend : BackendTerminal) -> Int {
+fn backend_terminal_cols(backend : BackendTerminal) -> Int32 {
   ghostty_host_terminal_cols_ffi(backend)
 }
 
 ///|
-fn backend_terminal_rows(backend : BackendTerminal) -> Int {
+fn backend_terminal_rows(backend : BackendTerminal) -> Int32 {
   ghostty_host_terminal_rows_ffi(backend)
 }
 

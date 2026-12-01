@@ -6,24 +6,24 @@ type BackendTerminal
 extern "C" fn ghostty_mbt_set_library_path(path : Bytes) -> Unit = "ghostty_mbt_set_library_path"
 
 ///|
-extern "C" fn ghostty_mbt_load() -> Int = "ghostty_mbt_load"
+extern "C" fn ghostty_mbt_load() -> Int32 = "ghostty_mbt_load"
 
 ///|
-extern "C" fn ghostty_mbt_loaded() -> Int = "ghostty_mbt_loaded"
+extern "C" fn ghostty_mbt_loaded() -> Int32 = "ghostty_mbt_loaded"
 
 ///|
 extern "C" fn ghostty_mbt_last_error() -> Bytes = "ghostty_mbt_last_error"
 
 ///|
 extern "C" fn ghostty_mbt_terminal_new(
-  cols : Int,
-  rows : Int,
+  cols : Int32,
+  rows : Int32,
   max_scrollback : Int64,
 ) -> BackendTerminal = "ghostty_mbt_terminal_new"
 
 ///|
 #borrow(terminal)
-extern "C" fn ghostty_mbt_terminal_is_null(terminal : BackendTerminal) -> Int = "ghostty_mbt_terminal_is_null"
+extern "C" fn ghostty_mbt_terminal_is_null(terminal : BackendTerminal) -> Int32 = "ghostty_mbt_terminal_is_null"
 
 ///|
 #borrow(terminal)
@@ -44,19 +44,19 @@ extern "C" fn ghostty_mbt_terminal_reset(terminal : BackendTerminal) -> Unit = "
 #borrow(terminal)
 extern "C" fn ghostty_mbt_terminal_resize(
   terminal : BackendTerminal,
-  cols : Int,
-  rows : Int,
-  cell_width_px : Int,
-  cell_height_px : Int,
-) -> Int = "ghostty_mbt_terminal_resize"
+  cols : Int32,
+  rows : Int32,
+  cell_width_px : Int32,
+  cell_height_px : Int32,
+) -> Int32 = "ghostty_mbt_terminal_resize"
 
 ///|
 #borrow(terminal)
-extern "C" fn ghostty_mbt_terminal_cols(terminal : BackendTerminal) -> Int = "ghostty_mbt_terminal_cols"
+extern "C" fn ghostty_mbt_terminal_cols(terminal : BackendTerminal) -> Int32 = "ghostty_mbt_terminal_cols"
 
 ///|
 #borrow(terminal)
-extern "C" fn ghostty_mbt_terminal_rows(terminal : BackendTerminal) -> Int = "ghostty_mbt_terminal_rows"
+extern "C" fn ghostty_mbt_terminal_rows(terminal : BackendTerminal) -> Int32 = "ghostty_mbt_terminal_rows"
 
 ///|
 #borrow(terminal)
@@ -70,16 +70,16 @@ extern "C" fn ghostty_mbt_terminal_pwd(terminal : BackendTerminal) -> Bytes = "g
 #borrow(terminal)
 extern "C" fn ghostty_mbt_terminal_format(
   terminal : BackendTerminal,
-  format : Int,
-  trim : Int,
-  unwrap : Int,
+  format : Int32,
+  trim : Int32,
+  unwrap : Int32,
 ) -> Bytes = "ghostty_mbt_terminal_format"
 
 ///|
-extern "C" fn ghostty_mbt_build_info_bool(field : Int) -> Int = "ghostty_mbt_build_info_bool"
+extern "C" fn ghostty_mbt_build_info_bool(field : Int32) -> Int32 = "ghostty_mbt_build_info_bool"
 
 ///|
-extern "C" fn ghostty_mbt_build_info_string(field : Int) -> Bytes = "ghostty_mbt_build_info_string"
+extern "C" fn ghostty_mbt_build_info_string(field : Int32) -> Bytes = "ghostty_mbt_build_info_string"
 
 ///|
 async fn backend_load(config : RuntimeConfig) -> Bool {
@@ -156,10 +156,10 @@ fn backend_terminal_reset(backend : BackendTerminal) -> Unit {
 ///|
 fn backend_terminal_resize(
   backend : BackendTerminal,
-  cols : Int,
-  rows : Int,
-  cell_width_px : Int,
-  cell_height_px : Int,
+  cols : Int32,
+  rows : Int32,
+  cell_width_px : Int32,
+  cell_height_px : Int32,
 ) -> Bool {
   ghostty_mbt_terminal_resize(
     backend, cols, rows, cell_width_px, cell_height_px,
@@ -168,12 +168,12 @@ fn backend_terminal_resize(
 }
 
 ///|
-fn backend_terminal_cols(backend : BackendTerminal) -> Int {
+fn backend_terminal_cols(backend : BackendTerminal) -> Int32 {
   ghostty_mbt_terminal_cols(backend)
 }
 
 ///|
-fn backend_terminal_rows(backend : BackendTerminal) -> Int {
+fn backend_terminal_rows(backend : BackendTerminal) -> Int32 {
   ghostty_mbt_terminal_rows(backend)
 }
 
