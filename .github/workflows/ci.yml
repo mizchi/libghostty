@@ -1,0 +1,25 @@
+name: MoonBit parity
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - run: rustup target add wasm32-unknown-unknown
+      - run: moon update
+      - run: moon check --target all
+      - run: bash scripts/check_native_js_parity.sh
+      - run: bash scripts/check_wasm_parity.sh
+      - run: moon build --target all --release

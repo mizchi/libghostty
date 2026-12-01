@@ -1,9 +1,13 @@
 import {
   "moonbitlang/async",
-  "moonbitlang/core/ref" @ref,
+  "moonbitlang/core/ref",
   "moonbitlang/x/encoding",
-  "moonbitlang/async/js_async" @js_async,
+  "moonbitlang/async/js_async",
 }
+
+import {
+  "moonbitlang/core/env",
+} for "test"
 
 supported_targets = "all"
 

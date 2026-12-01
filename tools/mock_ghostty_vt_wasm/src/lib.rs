@@ -21,6 +21,7 @@ const GHOSTTY_TERMINAL_OPTIONS_ROWS_OFFSET: usize = 2;
 const GHOSTTY_TERMINAL_OPTIONS_MAX_SCROLLBACK_OFFSET: usize = 4;
 
 const GHOSTTY_FORMATTER_OPTIONS_EMIT_OFFSET: usize = 4;
+const GHOSTTY_FORMATTER_OPTIONS_TRIM_OFFSET: usize = 9;
 
 #[repr(C)]
 struct GhosttyString {
@@ -42,6 +43,7 @@ struct MockTerminal {
 struct MockFormatter {
     terminal: *mut MockTerminal,
     emit: u32,
+    trim: bool,
 }
 
 static TYPE_JSON: &[u8] = concat!(
@@ -116,7 +118,9 @@ unsafe fn write_bool(ptr: u32, value: bool) {
 unsafe fn write_ghostty_string(ptr: u32, bytes: &[u8]) {
     let value = GhosttyString {
         ptr: bytes.as_ptr(),
-        len: bytes.len().saturating_sub(usize::from(bytes.last() == Some(&0))),
+        len: bytes
+            .len()
+            .saturating_sub(usize::from(bytes.last() == Some(&0))),
     };
     unsafe { write_unaligned(ptr as *mut GhosttyString, value) };
 }
@@ -217,7 +221,9 @@ pub extern "C" fn ghostty_terminal_new(_allocator: u32, out_ptr_ptr: u32, opts_p
     let terminal = Box::new(MockTerminal {
         cols: unsafe { read_u16(opts_ptr, GHOSTTY_TERMINAL_OPTIONS_COLS_OFFSET) },
         rows: unsafe { read_u16(opts_ptr, GHOSTTY_TERMINAL_OPTIONS_ROWS_OFFSET) },
-        max_scrollback: unsafe { read_u32(opts_ptr, GHOSTTY_TERMINAL_OPTIONS_MAX_SCROLLBACK_OFFSET) as usize },
+        max_scrollback: unsafe {
+            read_u32(opts_ptr, GHOSTTY_TERMINAL_OPTIONS_MAX_SCROLLBACK_OFFSET) as usize
+        },
         buffer: String::new(),
         title: String::new(),
         pwd: String::new(),
@@ -323,6 +329,7 @@ pub extern "C" fn ghostty_formatter_terminal_new(
     let formatter = Box::new(MockFormatter {
         terminal: term_ptr as *mut MockTerminal,
         emit: unsafe { read_u32(opts_ptr, GHOSTTY_FORMATTER_OPTIONS_EMIT_OFFSET) },
+        trim: unsafe { *((opts_ptr as *const u8).add(GHOSTTY_FORMATTER_OPTIONS_TRIM_OFFSET)) != 0 },
     });
     unsafe {
         write_u32(out_ptr_ptr, Box::into_raw(formatter) as u32);
@@ -343,10 +350,16 @@ pub extern "C" fn ghostty_formatter_format_alloc(
     unsafe {
         let formatter = &*(formatter_ptr as *mut MockFormatter);
         let terminal = &*formatter.terminal;
-        let formatted = if formatter.emit == GHOSTTY_FORMATTER_FORMAT_HTML {
-            format!("<pre>{}</pre>", terminal.buffer).into_bytes()
+        let normalized = terminal.buffer.replace("\r\n", "\n").replace('\r', "\n");
+        let plain = if formatter.trim {
+            normalized.trim_end_matches('\n')
         } else {
-            terminal.buffer.as_bytes().to_vec()
+            &normalized
+        };
+        let formatted = if formatter.emit == GHOSTTY_FORMATTER_FORMAT_HTML {
+            format!("<pre>{plain}</pre>").into_bytes()
+        } else {
+            plain.as_bytes().to_vec()
         };
         let len = formatted.len();
         let ptr = alloc_bytes(len) as u32;
